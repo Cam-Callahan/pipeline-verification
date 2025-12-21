@@ -1,0 +1,20 @@
+# ModelSim
+work/
+*.wlf
+*.vstf
+transcript
+vsim.wlf
+*.bak
+
+# Waveforms
+*.vcd
+*.fsdb
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Logs
+*.log
