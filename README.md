@@ -14,7 +14,7 @@ SystemVerilog implementation of a 3-stage arithmetic pipeline with valid bit pro
 ## Architecture
 ```
 Stage 1: s1 = a + b
-Stage 2: s2 = s1 ^ c  
+Stage 2: s2 = s1 ^ c
 Stage 3: y = s2 + 1
 ```
 

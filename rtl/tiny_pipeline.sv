@@ -35,7 +35,7 @@ module tiny_pipeline#(
             if (!stall_s2) begin
                 reg_s1 <= a + b;
                 v1     <= in_valid;
-
+                //stage 2
                 reg_s2 <= reg_s1 ^ c;
                 v2     <= v1;
             end
@@ -54,3 +54,11 @@ module tiny_pipeline#(
     assign out_valid = v3;
 
 endmodule
+
+/* note for tmr: v3 is 1 after time 85ns from the first cycle and that never gets reset
+so even though we set out_valid to 0, the continuious assign overrides that when it sets
+out_valid = v3 here, we need to find a way to insert a 0 in in_valid after or while reading the valid output
+
+
+
+*/

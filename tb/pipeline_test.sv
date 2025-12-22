@@ -4,6 +4,8 @@ Logic that generates stimulus and checks results
 */
 `timescale 1ns/1ps
 
+
+
 class PipelineTest;  // ✅ Fixed typo
 
     // Reference to interface
@@ -73,16 +75,14 @@ class PipelineTest;  // ✅ Fixed typo
 
     // Test 1: Normal operation (no stalls)
     task test_normal();
-        $display("[%0t] TEST 1: Normal Operation", $time);  // ✅ Fixed $
+        $display("[%0t] TEST 1: Normal Operation", $time);
         $display("--------------------------------------");
 
         vif.stall_s2 = 0;
 
-        repeat(5) begin
-            @(posedge vif.clk);
-            vif.in_valid = 1;
+        repeat(3) begin
             send_transaction(
-                $urandom_range(0, 7),   // ✅ Reduced to avoid overflow
+                $urandom_range(0, 7),
                 $urandom_range(0, 7),
                 $urandom_range(0, 15)
             );
@@ -90,17 +90,15 @@ class PipelineTest;  // ✅ Fixed typo
 
         vif.in_valid = 0;
         repeat(5) @(posedge vif.clk);
-        $display("");  // ✅ Blank line for readability
+        $display("");  // Blank line for readability
     endtask
 
     // Test 2: Stall behavior
     task test_stalls();
-        $display("[%0t] TEST 2: Stall Behavior", $time);  // ✅ Fixed $
+        $display("[%0t] TEST 2: Stall Behavior", $time);  //
         $display("--------------------------------------");
 
         // Send data
-        @(posedge vif.clk);
-        vif.in_valid = 1;
         send_transaction(5, 3, 2);
 
         // Assert stall
@@ -128,17 +126,15 @@ class PipelineTest;  // ✅ Fixed typo
         vif.stall_s2 = 0;
 
         repeat(8) begin
-            @(posedge vif.clk);
-            vif.in_valid = $urandom_range(0, 1);
-
-            if (vif.in_valid) begin
+            if($urandom_range(0, 1)) begin
                 send_transaction(
-                    $urandom_range(0, 7),   // ✅ Reduced to avoid overflow
+                    $urandom_range(0, 7),
                     $urandom_range(0, 7),
                     $urandom_range(0, 15)
                 );
             end else begin
-                // ✅ Removed extra @(posedge vif.clk)
+                 @(posedge vif.clk);
+                 vif.in_valid = 0;
                 $display("[%0t]   Bubble (in_valid=0)", $time);
             end
         end
@@ -154,6 +150,10 @@ class PipelineTest;  // ✅ Fixed typo
     task send_transaction(logic [3:0] a, b, c);
         logic [3:0] s1, s2, expected_y;
 
+        //Wait for clk edge
+        @(posedge vif.clk);
+        //reset out_valid
+        vif.out_valid = 0;
         // Drive inputs (NO extra @posedge - caller already waited)
         vif.a = a;
         vif.b = b;
@@ -170,6 +170,8 @@ class PipelineTest;  // ✅ Fixed typo
 
         $display("[%0t]   Sent: a=%0d b=%0d c=%0d -> expect y=%0d",
                  $time, a, b, c, expected_y);
+
+        repeat(3) @(posedge vif.clk);
     endtask
 
     //━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
