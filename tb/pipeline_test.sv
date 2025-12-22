@@ -153,7 +153,7 @@ class PipelineTest;  // ✅ Fixed typo
         //Wait for clk edge
         @(posedge vif.clk);
         //reset out_valid
-        vif.out_valid = 0;
+
         // Drive inputs (NO extra @posedge - caller already waited)
         vif.a = a;
         vif.b = b;
@@ -170,8 +170,6 @@ class PipelineTest;  // ✅ Fixed typo
 
         $display("[%0t]   Sent: a=%0d b=%0d c=%0d -> expect y=%0d",
                  $time, a, b, c, expected_y);
-
-        repeat(3) @(posedge vif.clk);
     endtask
 
     //━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

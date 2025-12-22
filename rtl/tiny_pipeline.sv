@@ -16,6 +16,7 @@ module tiny_pipeline#(
 
     // Pipeline data registers
     logic [WIDTH-1:0] reg_s1, reg_s2, reg_s3;
+    logic [WIDTH - 1:0] reg_c1;
 
     // Pipeline valid registers
     logic v1, v2, v3;
@@ -26,6 +27,7 @@ module tiny_pipeline#(
             reg_s1 <= '0;
             reg_s2 <= '0;
             reg_s3 <= '0;
+            reg_c1 <= '0;
             v1 <= 1'b0;
             v2 <= 1'b0;
             v3 <= 1'b0;
@@ -34,9 +36,10 @@ module tiny_pipeline#(
             // Stage 1 & 2: Freeze when downstream is stalled
             if (!stall_s2) begin
                 reg_s1 <= a + b;
+                reg_c1 <= c;
                 v1     <= in_valid;
                 //stage 2
-                reg_s2 <= reg_s1 ^ c;
+                reg_s2 <= reg_s1 ^ reg_c1;
                 v2     <= v1;
             end
             // else: reg_s1, reg_s2, v1, v2 all hold (implicit)
